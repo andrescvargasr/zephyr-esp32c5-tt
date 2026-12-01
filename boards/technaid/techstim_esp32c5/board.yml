@@ -1,0 +1,6 @@
+board:
+  name: techstim
+  full_name: Technaid TechStim ESP32C5 version
+  vendor: technaid
+  socs:
+  - name: esp32c5

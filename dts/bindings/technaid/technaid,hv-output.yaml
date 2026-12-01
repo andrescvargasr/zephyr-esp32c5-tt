@@ -1,0 +1,56 @@
+# Copyright (c) 2025, Technaid SL
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  This allows you to define a group of pin for control High Voltage Outputs in the Techstim-PMS board. 
+  Each PIN in the group is controlled by a GPIO. Each PIN is defined in a child node of the hv-output node.
+
+  Here is an example which defines the four PINs in the node /hv_output:
+
+  / {
+  	hv_output {
+  		compatible = "hv-output";
+  		hv_output_0: hv_out_0 {
+  			gpios = <&gpio0 25 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+  		};
+  		hv_output_1: hv_out_1 {
+  			gpios = <&gpio0 7 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+  		};
+  		hv_output_2: hv_out_2 {
+  			gpios = <&gpio0 23 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+  		};
+  		hv_output_3: hv_out_3 {
+  			gpios = <&gpio0 24 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
+  		};
+  	};
+  };
+
+  Above:
+
+  - hv_output_0 is pin 25 on gpio0. The PIN is ON when the pin is high,
+    and off when the pin is low. Remember that the pin's internal 
+    pull-down resistor should be enabled.
+  - hv_output_1 is pin 7 on gpio0. The PIN is ON when the pin is high,
+    and off when it is low. Remember that the pin's internal 
+    pull-down resistor should be enabled.
+  - hv_output_2 is pin 23 on gpio0. The PIN is ON when the pin is high, 
+    and off when it is low. Remember that the pin's internal 
+    pull-down resistor should be enabled.
+  - hv_output_3 is pin 24 on gpio0. The PIN is ON when the pin is high, 
+    and off when it is low. Remember that the pin's internal 
+    pull-down resistor should be enabled.
+
+compatible: "technaid,hv-output"
+
+child-binding:
+  description: The GPIOs controlling the pins for high voltage output
+  properties:
+    gpios:
+      type: phandle-array
+      required: true
+    label:
+      type: string
+      description: |
+        Human readable string describing the PIN. It can be used by an
+        application to identify this PIN or to retrieve its number/index
+        (i.e. child node number) on the parent device.

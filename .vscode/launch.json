@@ -1,0 +1,214 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Zephyr: Debug ESP32-C5 (OpenOCD)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/blinky/zephyr/zephyr.elf",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gdb",
+            "miDebuggerServerAddress": "localhost:3333",
+            "useExtendedRemote": true,
+            "launchCompleteCommand": "exec-continue",
+            "debugServerPath": "/home/camilo/zephyrproject/projects/openocd-esp32/bin/openocd",
+            "debugServerArgs": "-s /home/camilo/zephyrproject/projects/openocd-esp32/share/openocd/scripts -f /home/camilo/zephyrproject/zephyr/boards/seeed/xiao_esp32c5/support/openocd.cfg",
+            "serverStarted": "Listening on port 3333 for gdb connections",
+            "filterStderr": true,
+            "filterStdout": true,
+            "serverLaunchTimeout": 10000,
+            "stopAtEntry": true,
+            "setupCommands": [
+                {
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "postRemoteConnectCommands": [
+                {
+                    "text": "set remote hardware-watchpoint-limit 3",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "maintenance flush register-cache",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "mon esp appimage_offset 0x20000",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "mon reset halt",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "delete 1",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "thb main",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "Zephyr: Debug ESP32-C5 + Monitor",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/blinky/zephyr/zephyr.elf",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "west monitor",
+            "postDebugTask": "stop monitor",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gdb",
+            "miDebuggerServerAddress": "localhost:3333",
+            "useExtendedRemote": true,
+            "launchCompleteCommand": "exec-continue",
+            "debugServerPath": "/home/camilo/zephyrproject/projects/openocd-esp32/bin/openocd",
+            "debugServerArgs": "-s /home/camilo/zephyrproject/projects/openocd-esp32/share/openocd/scripts -f /home/camilo/zephyrproject/zephyr/boards/seeed/xiao_esp32c5/support/openocd.cfg",
+            "serverStarted": "Listening on port 3333 for gdb connections",
+            "filterStderr": true,
+            "filterStdout": true,
+            "serverLaunchTimeout": 10000,
+            "stopAtEntry": true,
+            "setupCommands": [
+                {
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "postRemoteConnectCommands": [
+                {
+                    "text": "set remote hardware-watchpoint-limit 3",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "maintenance flush register-cache",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "mon esp appimage_offset 0x20000",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "mon reset halt",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "delete 1",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "thb main",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "Zephyr: Build, Flash & Debug ESP32-C5",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/blinky/zephyr/zephyr.elf",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "west build & flash",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gdb",
+            "miDebuggerServerAddress": "localhost:3333",
+            "useExtendedRemote": true,
+            "launchCompleteCommand": "exec-continue",
+            "debugServerPath": "/home/camilo/zephyrproject/projects/openocd-esp32/bin/openocd",
+            "debugServerArgs": "-s /home/camilo/zephyrproject/projects/openocd-esp32/share/openocd/scripts -f /home/camilo/zephyrproject/zephyr/boards/seeed/xiao_esp32c5/support/openocd.cfg",
+            "serverStarted": "Listening on port 3333 for gdb connections",
+            "filterStderr": true,
+            "filterStdout": true,
+            "serverLaunchTimeout": 10000,
+            "stopAtEntry": true,
+            "setupCommands": [
+                {
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "postRemoteConnectCommands": [
+                {
+                    "text": "set remote hardware-watchpoint-limit 3",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "maintenance flush register-cache",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "mon esp appimage_offset 0x20000",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "mon reset halt",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "delete 1",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "thb main",
+                    "ignoreFailures": true
+                }
+            ]
+        },
+        {
+            "name": "Zephyr: Build, Flash, Debug + Monitor",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/blinky/zephyr/zephyr.elf",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "west build, flash & monitor",
+            "postDebugTask": "stop monitor",
+            "MIMode": "gdb",
+            "miDebuggerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gdb",
+            "miDebuggerServerAddress": "localhost:3333",
+            "useExtendedRemote": true,
+            "launchCompleteCommand": "exec-continue",
+            "debugServerPath": "/home/camilo/zephyrproject/projects/openocd-esp32/bin/openocd",
+            "debugServerArgs": "-s /home/camilo/zephyrproject/projects/openocd-esp32/share/openocd/scripts -f /home/camilo/zephyrproject/zephyr/boards/seeed/xiao_esp32c5/support/openocd.cfg",
+            "serverStarted": "Listening on port 3333 for gdb connections",
+            "filterStderr": true,
+            "filterStdout": true,
+            "serverLaunchTimeout": 10000,
+            "stopAtEntry": true,
+            "setupCommands": [
+                {
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                }
+            ],
+            "postRemoteConnectCommands": [
+                {
+                    "text": "set remote hardware-watchpoint-limit 3",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "maintenance flush register-cache",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "mon esp appimage_offset 0x20000",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "mon reset halt",
+                    "ignoreFailures": false
+                },
+                {
+                    "text": "delete 1",
+                    "ignoreFailures": true
+                },
+                {
+                    "text": "thb main",
+                    "ignoreFailures": true
+                }
+            ]
+        }
+    ]
+}

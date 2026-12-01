@@ -1,0 +1,23 @@
+identifier: techstim/esp32c5/hpcore
+name: Techstim ESP32C5 HP Core
+type: mcu
+arch: riscv
+toolchain:
+  - zephyr
+supported:
+  - adc
+  - gpio
+  - watchdog
+  - uart
+  - dma
+  - spi
+  - entropy
+  - i2c
+  - netif:openthread
+  - netif:wifi
+  - techstim_adc
+  - techstim_gpio
+  - techstim_i2c
+  - techstim_serial
+  - techstim_spi
+vendor: technaid

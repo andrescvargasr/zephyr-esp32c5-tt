@@ -1,0 +1,110 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "west build",
+            "type": "shell",
+            "command": "/home/camilo/zephyrproject/.venv/bin/west",
+            "args": [
+                "build"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "/home/camilo/zephyrproject/.venv/bin:${env:PATH}"
+                }
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "west flash",
+            "type": "shell",
+            "command": "/home/camilo/zephyrproject/.venv/bin/west",
+            "args": [
+                "flash"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "/home/camilo/zephyrproject/.venv/bin:${env:PATH}"
+                }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "west monitor",
+            "type": "shell",
+            "command": "/home/camilo/zephyrproject/.venv/bin/west",
+            "args": [
+                "espressif",
+                "monitor",
+                "-p",
+                "/dev/ttyACM0"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "/home/camilo/zephyrproject/.venv/bin:${env:PATH}"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": false
+            },
+            "problemMatcher": {
+                "owner": "esp-monitor",
+                "pattern": [
+                    {
+                        "regexp": "^(?!x)x$",
+                        "file": 1,
+                        "location": 2,
+                        "message": 3
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "--- idf_monitor",
+                    "endsPattern": "--- Quit:"
+                }
+            }
+        },
+        {
+            "label": "stop monitor",
+            "type": "shell",
+            "command": "pkill -f \"[i]df_monitor.py.*${workspaceFolder}\" || true",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "west build & flash",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "west build",
+                "west flash"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "west build, flash & monitor",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "west build",
+                "west flash",
+                "west monitor"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
