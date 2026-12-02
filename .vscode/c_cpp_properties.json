@@ -1,22 +1,22 @@
 {
-    "configurations": [
-        {
-            "name": "Zephyr",
-            "compileCommands": [
-                "${workspaceFolder}/build/blinky/compile_commands.json"
-            ],
-            "compilerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc",
-            "intelliSenseMode": "linux-gcc-x86",
-            "cStandard": "gnu17",
-            "cppStandard": "gnu++17",
-            "includePath": [
-                "${default}",
-                "/home/camilo/zephyrproject/zephyr/include",
-                "${workspaceFolder}/build/mcuboot/zephyr/include/generated",
-                "${workspaceFolder}/build/blinky/zephyr/include/generated",
-                "${workspaceFolder}/build/blinky/zephyr",
-            ]
-        }
-    ],
-    "version": 4
+  "configurations": [
+    {
+      "name": "Zephyr",
+      "compileCommands": [
+        "${workspaceFolder}/build/blinky/compile_commands.json",
+        "${workspaceFolder}/build/zephyr-esp32c5-tt/compile_commands.json"
+      ],
+      "compilerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc",
+      "intelliSenseMode": "linux-gcc-x86",
+      "cStandard": "gnu17",
+      "cppStandard": "gnu++17",
+      "includePath": [
+        "${default}",
+        "/home/camilo/zephyrproject/zephyr/include",
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/build/**"
+      ]
+    }
+  ],
+  "version": 4
 }

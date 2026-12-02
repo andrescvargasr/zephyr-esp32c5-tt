@@ -56,3 +56,15 @@
 		zephyr,resolution = <12>;
 	};
 };
+
+/*
+ * I2C configuration
+ * I2C1: gpio23 gpio24
+ */
+&i2c0 {
+    dac63204: dac63204@49 {
+        compatible = "i2c-device";
+        reg = <0x49>;
+        label = "DAC63204";
+    };
+};

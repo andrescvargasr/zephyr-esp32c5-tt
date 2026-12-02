@@ -1,7 +1,7 @@
-# Config options for mqtt_publisher sample application
+#Config options for mqtt_publisher sample application
 
-# Copyright (c) 2020 Intel Corporation
-# SPDX-License-Identifier: Apache-2.0
+#Copyright(c) 2020 Intel Corporation
+#SPDX - License - Identifier : Apache - 2.0
 
 mainmenu "Networking mqtt_publisher sample application"
 
@@ -35,13 +35,13 @@ config NET_SAMPLE_APP_MAX_CONNECTIONS
 	  send NET_SAMPLE_APP_MAX_ITERATIONS amount of MQTT sample messages.
 	  A value of zero means to continue forever.
 
-# From secure MQTT sample application
+#From secure MQTT sample application
 config NET_SAMPLE_MQTT_BROKER_HOSTNAME
 	string "Hostname of MQTT broker"
 	default "$(MQTT_BROKER)" if "$(MQTT_BROKER)" != ""
 	default "test.mosquitto.org"
 	help
-	  MQTT broker's hostname or IP address.
+	  The MQTT broker hostname or IP address.
 
 config NET_SAMPLE_MQTT_BROKER_PORT
 	string "MQTT Broker Connection Port"
@@ -92,6 +92,58 @@ config NET_SAMPLE_MQTT_PAYLOAD_SIZE
 config TECHSTIM_DEV_DESC_PAYLOAD_SIZE
 	int "Size of MQTT payload in bytes"
 	default 512
+
+menu "Hardware configuration"
+
+config DAC63204
+  bool "Enable DAC63204 [12 bit, 4 OUT, Vout||Iout]"
+  default n
+
+if DAC63204
+
+config DAC63204_I2C
+  bool "Enable DAC63204 with I2C interface"
+  default y
+
+config DAC63204_SPI
+  bool "Enable DAC63204 with SPI interface"
+  default n
+
+endif
+#DAC63204
+
+config LOGS
+  bool "Enable logs periodically, (Register is in [ms] inside a 32 bits size)"
+  default y
+
+
+choice HIGH_VOLTAGE_SWITCH
+  bool "Select the actual High Voltage Switch in the system"
+  default HV2701
+  help
+    Define the actual High Voltage Switch used in the hardware.
+
+config MAX14802
+  bool "High Voltage Switch MAX14802 without bleed resistor"
+
+config HV2701
+  bool "High Voltage Switch HV2701 with bleed resistor"
+
+endchoice
+
+config TIMER_PERIOD
+  int "Enable timer for period pulse. 100-1000 [us]"
+  default 1
+
+config TIMER_DELAY
+  int "Enable timer for delay pulse. 100-1000 [us]"
+  default 2
+
+config TIMER_GROUP_FREQUENCY
+  int "Enable timer for group frequency. 1-200 [Hz]"
+  default 3
+
+endmenu
 
 
 source "Kconfig.zephyr"
