@@ -57,3 +57,7 @@ target_sources(app PRIVATE ${app_sources})
 
 target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 # target_sources(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/net_common.c)
+
+zephyr_include_directories(
+  include
+)
