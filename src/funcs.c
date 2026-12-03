@@ -757,11 +757,13 @@ void parameters_reset()
 void get_device_descriptor(device_descriptor_t *device_descriptor)
 {
   device_descriptor_t device_descr = {
-      .len = sizeof(device_descriptor_t),
+      // .length = sizeof(device_descriptor_t),
+      .len = 38,
       .descriptor_version = DESCRIPTOR_VERSION_SEMVER,
       .device_class = 0, // Electroestimulador
       .device_subclass = 0,
-      .device_id = parameter_get(PARAM_DEVICE_ID) & 0x00FF,
+      // .device_id = parameter_get(PARAM_DEVICE_ID) & 0x00FF,
+      .device_id = 1,
       .device_protocol = 1, // get_protocol(),  // Por crear
       .max_packetsize = MESSAGE_SIZE,
       .vendor = 1,
@@ -772,12 +774,11 @@ void get_device_descriptor(device_descriptor_t *device_descriptor)
       .hardware_version = HARDWARE_VERSION_SEMVER,
       .firmware_version = SOFTWARE_VERSION_SEMVER,
       .protocol_supported = 13,
-      .w_ip = {0xFF, 0xFF, 0xFF, 0xFF},
-      .can_id = 0xFFFF,
-      .mac = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF},
-      .port = 0xFFFF,
-      .byte_speed = {0x01, 0xC2, 0x00},
-
+      .w_ip = 0xC0A80168, /* opcional: htonl(…) si se transmite */
+      .can_id = 0,
+      .mac = 0x001B44113AB7ULL,
+      .port = 3000,
+      .byte_speed = 115200,
   };
 
   memcpy(device_descriptor, &device_descr, sizeof(device_descriptor_t));

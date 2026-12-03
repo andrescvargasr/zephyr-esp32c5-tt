@@ -61,6 +61,7 @@
 #define RELEASE_VERSION_SEMVER 0x0010U    /* MAJOR.MINOR.PATCH [0xM.mm.P] */
 #define DESCRIPTOR_VERSION_SEMVER 0x1000U /* MAJOR.MINOR.PATCH [0xM.mm.P] */
 
+// #define PRODUCT_ID "SA"     // User defined: Where Sx; x= 1,2,4, etc. is for PU, while Sy; y=A, B, C, etc. for CU
 #define KIND_ID 83    // 'S' in ASCII DEC (0x53) for Tech'S'tim := Stimulation
 #define DEFAULT_ID 65 // 'A' in ASCII DEC (0x41) for first device A = 0
 #define PRODUCT_ID (((KIND_ID) << 8) | (DEFAULT_ID))
@@ -68,29 +69,7 @@
 /*******************************************************************************
  *  DEVICE DESCRIPTOR                                                          *
  ******************************************************************************/
-typedef struct
-{
-    uint8_t len;                 // Device descriptor length
-    uint16_t descriptor_version; // Device descriptor version
-    uint8_t device_class;        //
-    uint8_t device_subclass;
-    uint8_t device_id;
-    uint8_t device_protocol;
-    uint16_t max_packetsize;
-    uint16_t vendor;
-    uint16_t product;
-    uint16_t bcd_device;
-    uint8_t serial_number;
-    uint8_t ids;
-    uint16_t hardware_version;
-    uint16_t firmware_version;
-    uint8_t w_ip[4];
-    uint8_t protocol_supported;
-    uint16_t can_id;
-    uint16_t port;
-    uint8_t byte_speed[3];
-    uint8_t mac[6];
-} device_descriptor_t;
+// Moved to config.h
 
 /*******************************************************************************
  *  THREADS                                                                    *

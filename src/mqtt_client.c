@@ -15,9 +15,11 @@ LOG_MODULE_REGISTER(app_mqtt, LOG_LEVEL_DBG);
 #include <zephyr/posix/poll.h>
 #include <zephyr/posix/sys/socket.h>
 #include <zephyr/random/random.h>
+#include <string.h>
 
 #include "mqtt_client.h"
 #include "config.h"
+#include "params.h"
 
 // static char device_array[] = DEVICE_DESCRIPTOR_MACRO;
 
@@ -61,26 +63,26 @@ struct info_targets
 
 /* ejemplo de inicialización con los valores del JSON */
 device_descriptor_t device = {
-	.Length = 38,
-	.DescriptorVersion = 1024,
-	.DeviceClass = 0,
-	.DeviceSubClass = 1,
-	.DeviceID = 1,
-	.DeviceProtocol = 2,
-	.MaxPacketSize = 13,
-	.Vendor = 12345,
-	.Product = 13,
-	.BCDDevice = 1024,
-	.SerialNumber = 123,
-	.IDs = 16,
-	.HardwareVersion = 4096,
-	.FirmwareVersion = SOFTWARE_VERSION_SEMVER,
-	.ProtocolsSupported = 13,
-	.WIP = 0xC0A80168, /* opcional: htonl(…) si se transmite */
-	.CANID = 0,
-	.MAC = 0x001B44113AB7ULL,
-	.Port = 3000,
-	.ByteSpeed = 115200,
+	.len = sizeof(device_descriptor_t),
+	.descriptor_version = DESCRIPTOR_VERSION_SEMVER,
+	.device_class = 0,
+	.device_subclass = 1,
+	.device_id = 1,
+	.device_protocol = 2,
+	.max_packetsize = 13,
+	.vendor = 12345,
+	.product = 13,
+	.bcd_device = 1024,
+	.serial_number = 123,
+	.ids = 16,
+	.hardware_version = HARDWARE_VERSION_SEMVER,
+	.firmware_version = SOFTWARE_VERSION_SEMVER,
+	.protocol_supported = 13,
+	.w_ip = 0xC0A80168, /* opcional: htonl(…) si se transmite */
+	.can_id = 0,
+	.mac = 0x001B44113AB7ULL,
+	.port = 3000,
+	.byte_speed = 115200,
 };
 
 static const pos_amp_t pos_amp = {
@@ -170,26 +172,26 @@ static const struct json_obj_descr info_targets_descr[] = {
 
 /* JSON descriptor for device_descriptor_t */
 static const struct json_obj_descr device_descriptor_descr[] = {
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, Length, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, DescriptorVersion, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, DeviceClass, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, DeviceSubClass, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, DeviceID, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, DeviceProtocol, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, MaxPacketSize, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, Vendor, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, Product, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, BCDDevice, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, SerialNumber, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, IDs, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, HardwareVersion, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, FirmwareVersion, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, ProtocolsSupported, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, WIP, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, CANID, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, MAC, JSON_TOK_UINT64),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, Port, JSON_TOK_UINT),
-	JSON_OBJ_DESCR_PRIM(device_descriptor_t, ByteSpeed, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, len, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, descriptor_version, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, device_class, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, device_subclass, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, device_id, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, device_protocol, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, max_packetsize, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, vendor, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, product, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, bcd_device, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, serial_number, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, ids, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, hardware_version, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, firmware_version, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, protocol_supported, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, w_ip, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, can_id, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, mac, JSON_TOK_UINT64),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, port, JSON_TOK_UINT),
+	JSON_OBJ_DESCR_PRIM(device_descriptor_t, byte_speed, JSON_TOK_UINT),
 };
 
 /* JSON descriptor for parameters_t */
@@ -253,7 +255,6 @@ static mqtt_will_t will_param = {
 	.message = MQTT_UTF8_LITERAL("disconnected"),
 	.retain = true,
 };
-
 
 /* MQTT publish work item */
 struct k_work_delayable mqtt_publish_work;
@@ -750,10 +751,10 @@ int app_mqtt_publish_parameters(struct mqtt_client *client)
 	return rc;
 }
 
-/** Initialise the MQTT client ID as the board name with random hex postfix */
+/** Initialize the MQTT client ID from MQTT_CLIENTID_STR. */
 static void init_mqtt_client_id(void)
 {
-	snprintk(client_id, sizeof(client_id), SERIAL_NUMBER "_%x", (uint8_t)sys_rand32_get());
+	memcpy(client_id, MQTT_CLIENTID_STR, sizeof(MQTT_CLIENTID_STR));
 }
 
 /** Called when an MQTT payload is received.
@@ -1148,13 +1149,12 @@ void app_mqtt_init(struct mqtt_client *client, char *server_addr)
 	/* MQTT client configuration */
 	client->broker = &broker;
 	client->evt_cb = mqtt_event_handler;
-	client->client_id.utf8 = (uint8_t *)MQTT_CLIENTID;
-	// client->client_id.size = strlen(MQTT_CLIENTID);
-	client->client_id.size = 2; // 2 bytes is enough for the client ID since it's generated as "cuX" where X is a single digit
+	client->client_id.utf8 = client_id;
+	client->client_id.size = strlen((char *)client_id);
 	client->password = NULL;
 	client->user_name = NULL;
 
-	LOG_INF("MQTT client initialized with client ID: %s", MQTT_CLIENTID);
+	LOG_INF("MQTT client initialized with client ID: %s", (char *)client_id);
 	LOG_INF("MQTT client will topic: %s", will_param.topic.topic.utf8);
 	LOG_INF("MQTT client will message: %s", will_param.message.utf8);
 

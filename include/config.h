@@ -65,7 +65,7 @@
 #define APP_MQTT_KEEPALIVE 4
 
 // MQTT definitions
-#define PRODUCT_ID "SA"     // User defined: Where Sx; x= 1,2,4, etc. is for PU, while Sy; y=A, B, C, etc. for CU
+
 #define SERIAL_NUMBER "cu1" // It will be extracted from EFUSE_BLK3 (USER_DATA)
 
 #define MQTT_COMPANY "technaid_sl"
@@ -128,30 +128,53 @@
 }"
 
 /* descriptor genérico de un dispositivo Techstim */
+// typedef struct
+// {
+//     uint8_t Length;             /* 38 bytes totales */
+//     uint16_t DescriptorVersion; /* 1024  (v0.4.0) */
+//     uint8_t DeviceClass;        /* 0 → Techstim */
+//     uint8_t DeviceSubClass;     /* 1 → Techstim v2 */
+//     uint16_t DeviceID;          /* 2 → S1 */
+//     uint8_t DeviceProtocol;     /* 2 → Wi‑Fi */
+//     uint8_t MaxPacketSize;      /* 13 */
+//     uint16_t Vendor;            /* 12345  Technaid SL */
+//     uint8_t Product;            /* 13  Techstim Wi‑Fi register ID */
+//     uint16_t BCDDevice;         /* 1024  release */
+//     uint32_t SerialNumber;      /* 123 */
+//     uint8_t IDs;                /* 16 */
+//     uint16_t HardwareVersion;   /* 4096  (v0.4.0) */
+//     uint16_t FirmwareVersion;   /* 1024  (v1.0.0) */
+//     uint8_t ProtocolsSupported; /* 13 → USB,BT,Wi‑Fi */
+//     uint32_t WIP;               /* IP en formato host (0xC0A80168=192.168.1.104) */
+//     uint32_t CANID;             /* 0 → ninguno */
+//     uint64_t MAC;               /* 0x001B44113AB7 = 00:1B:44:11:3A:B7 */
+//     uint16_t Port;              /* 3000 */
+//     uint32_t ByteSpeed;         /* 115200 */
+// } device_descriptor_t;
+
 typedef struct
 {
-    uint8_t Length;             /* 38 bytes totales */
-    uint16_t DescriptorVersion; /* 1024  (v0.4.0) */
-    uint8_t DeviceClass;        /* 0 → Techstim */
-    uint8_t DeviceSubClass;     /* 1 → Techstim v2 */
-    uint16_t DeviceID;          /* 2 → S1 */
-    uint8_t DeviceProtocol;     /* 2 → Wi‑Fi */
-    uint8_t MaxPacketSize;      /* 13 */
-    uint16_t Vendor;            /* 12345  Technaid SL */
-    uint8_t Product;            /* 13  Techstim Wi‑Fi register ID */
-    uint16_t BCDDevice;         /* 1024  release */
-    uint32_t SerialNumber;      /* 123 */
-    uint8_t IDs;                /* 16 */
-    uint16_t HardwareVersion;   /* 4096  (v0.4.0) */
-    uint16_t FirmwareVersion;   /* 1024  (v1.0.0) */
-    uint8_t ProtocolsSupported; /* 13 → USB,BT,Wi‑Fi */
-    uint32_t WIP;               /* IP en formato host (0xC0A80168=192.168.1.104) */
-    uint32_t CANID;             /* 0 → ninguno */
-    uint64_t MAC;               /* 0x001B44113AB7 = 00:1B:44:11:3A:B7 */
-    uint16_t Port;              /* 3000 */
-    uint32_t ByteSpeed;         /* 115200 */
+    uint8_t len;                 // Device descriptor length
+    uint16_t descriptor_version; // Device descriptor version
+    uint8_t device_class;        //
+    uint8_t device_subclass;
+    uint8_t device_id;
+    uint8_t device_protocol;
+    uint16_t max_packetsize;
+    uint16_t vendor;
+    uint16_t product;
+    uint16_t bcd_device;
+    uint8_t serial_number;
+    uint8_t ids;
+    uint16_t hardware_version;
+    uint16_t firmware_version;
+    uint8_t protocol_supported;
+    uint32_t w_ip;
+    uint16_t can_id;
+    uint64_t mac;
+    uint16_t port;
+    uint16_t byte_speed;
 } device_descriptor_t;
-
 
 /* Estructuras para parámetros de configuración */
 typedef struct
@@ -208,8 +231,8 @@ typedef struct
  */
 typedef struct
 {
-    pos_amp_t pos_amp; // Positive amplitude for channels 1-4 [0-100 mA]
-    neg_amp_t neg_amp; // Negative amplitude for channels 1-4 [0-100 mA]
+    pos_amp_t pos_amp;   // Positive amplitude for channels 1-4 [0-100 mA]
+    neg_amp_t neg_amp;   // Negative amplitude for channels 1-4 [0-100 mA]
     pos_time_t pos_time; // Positive pulse time for channels 1-4 [0-1000 µs]
     neg_time_t neg_time; // Negative pulse time for channels 1-4 [0-1000 µs]
 
@@ -217,7 +240,7 @@ typedef struct
     uint8_t repetitions;    // Number of repetitions [single: 0, double: 1, triple: 2]
     uint8_t inv_pulse;      // Invert pulse [0-1]
 
-    umbral_motor_t umbral_motor;   // Motor threshold for channels 1-4 [0-100 mA]
+    umbral_motor_t umbral_motor;     // Motor threshold for channels 1-4 [0-100 mA]
     umbral_comfort_t umbral_comfort; // Comfort threshold for channels 1-4 [0-100 mA]
 
     min_current_t min_current; // Minimum current for channels 1-4 [0-100 mA]
@@ -250,7 +273,7 @@ typedef struct
 // #define SOFTWARE_VERSION_SEMVER ((APP_VERSION_NUMBER) >> 4U)                                                      /* MAJOR.MINOR.PATCH [0xM.mm.P] */
 #define SOFTWARE_VERSION_SEMVER ((APP_VERSION_MAJOR << 12U) + (APP_VERSION_MINOR << 4U) + (APP_PATCHLEVEL << 0U)) /* MAJOR.MINOR.PATCH [0xM.mm.P] */
 #else
-#define SOFTWARE_VERSION "v1.0.0"      // String format for SW version
+#define SOFTWARE_VERSION "v1.0.0"       // String format for SW version
 #define SOFTWARE_VERSION_SEMVER 0x1000U /* MAJOR.MINOR.PATCH [0xM.mm.P] */
 #endif
 
@@ -269,10 +292,11 @@ typedef struct
 #define INFO_STATUS_DISCONNECTED "disconnected"
 
 // Info mode values
-#define INFO_MODE_CONTROLLER "controller"   // Controller for PU units
-#define INFO_MODE_PERIPHERAL "peripheral"   // Peripheral for CU units
+#define INFO_MODE_CONTROLLER "controller" // Controller for PU units
+#define INFO_MODE_PERIPHERAL "peripheral" // Peripheral for CU units
 
 #define MQTT_CLIENTID PRODUCT_ID
+#define MQTT_CLIENTID_STR ((const char[]){(char)(MQTT_CLIENTID >> 8), (char)(MQTT_CLIENTID & 0xFF), '\0'})
 
 /* MQTT publish work item */
 extern struct k_work_delayable mqtt_publish_work;

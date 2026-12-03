@@ -10,6 +10,8 @@
 #ifndef FUNCS_H_
 #define FUNCS_H_
 
+#include "config.h" // Has device_descriptor_t
+
 int parameter_check_range(size_t, int16_t);
 
 void parameter_set(size_t, int16_t);
