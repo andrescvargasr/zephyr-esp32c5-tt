@@ -41,7 +41,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.env")
 endif()
 
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
-project(wifi)
+project(techstim_pu_test)
 
 
 # Verify that this sample is built through sysbuild to ensure MCUboot is
