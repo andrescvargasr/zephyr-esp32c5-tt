@@ -4,7 +4,7 @@
       "name": "Zephyr",
       "compileCommands": [
         "${workspaceFolder}/build/blinky/compile_commands.json",
-        "${workspaceFolder}/build/zephyr-esp32c5-tt/compile_commands.json"
+        "${workspaceFolder}/build/${workspaceFolderBasename}/compile_commands.json"
       ],
       "compilerPath": "/home/camilo/zephyr-sdk-1.0.1/gnu/riscv64-zephyr-elf/bin/riscv64-zephyr-elf-gcc",
       "intelliSenseMode": "linux-gcc-x86",
