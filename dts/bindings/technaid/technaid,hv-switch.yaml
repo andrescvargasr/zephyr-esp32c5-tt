@@ -1,0 +1,51 @@
+# Copyright (c) 2025, Technaid SL
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  This allows you to define a group of pin for control High Voltage Switch like the HV2701 or MAX14802. Each PIN in the group is controlled by a GPIO. Each PIN is defined in a child node of the hv-sw node.
+
+  Here is an example which defines the four PINs in the node /sw_pins:
+
+  / {
+  	sw_pins {
+  		compatible = "hv-sw";
+  		din_sw {
+  			gpios = <&gpio0 1 GPIO_ACTIVE_LOW>;
+  		};
+  		clk_sw {
+  			gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+  		};
+  		le_sw {
+  			gpios = <&gpio1 15 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+  		};
+  		clr_sw {
+  			gpios = <&gpio1 14 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+  		};
+  	};
+  };
+
+  Above:
+
+  - din_sw is pin 1 on gpio0. The PIN is on when the pin is low,
+    and off when the pin is high.
+  - clk_sw is pin 2 on gpio0. The PIN is on when the pin is high,
+    and off when it is low.
+  - le_sw is pin 15 on gpio1. The PIN is on when the pin is low,
+    and the pin's internal pull-up resistor should be enabled.
+  - clr_sw is pin 14 on gpio1. The PIN is on when the pin is low,
+    and the pin's internal pull-up resistor should be enabled.
+
+compatible: "technaid,hv-switch"
+
+child-binding:
+  description: The GPIOs controlling the pins for high voltage switch
+  properties:
+    gpios:
+      type: phandle-array
+      required: true
+    label:
+      type: string
+      description: |
+        Human readable string describing the PIN. It can be used by an
+        application to identify this PIN or to retrieve its number/index
+        (i.e. child node number) on the parent device.

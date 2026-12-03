@@ -68,8 +68,9 @@ LOG_MODULE_REGISTER(net_mqtt_publisher_sample, LOG_LEVEL_DBG);
 
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
-#include <zephyr/drivers/adc.h>
 #include <zephyr/sys/util.h>
+
+#include "params.h"
 
 const char *ssid = CONFIG_WIFI_SSID;
 const char *password = CONFIG_WIFI_PASSWORD;
@@ -80,12 +81,6 @@ enum wifi_security_type type = WIFI_SECURITY_TYPE_PSK;
 #define SLEEP_TIME_MS 1000
 /* The devicetree node identifier for the "led0" alias. */
 #define LED0_NODE DT_ALIAS(led0)
-#define HV0_NODE DT_ALIAS(hv0)
-#define HV1_NODE DT_ALIAS(hv1)
-#define HV2_NODE DT_ALIAS(hv2)
-#define HV3_NODE DT_ALIAS(hv3)
-
-#define RUN_EN_NODE DT_ALIAS(run_en)
 
 extern uint8_t payload_parameters_buf[CONFIG_TECHSTIM_DEV_DESC_PAYLOAD_SIZE];
 
@@ -95,13 +90,23 @@ extern bool mqtt_connected;
  * A build error on this line means your board is unsupported.
  * See the sample documentation for information on how to fix this.
  */
-static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
-static const struct gpio_dt_spec hv0 = GPIO_DT_SPEC_GET(HV0_NODE, gpios);
-static const struct gpio_dt_spec hv1 = GPIO_DT_SPEC_GET(HV1_NODE, gpios);
-static const struct gpio_dt_spec hv2 = GPIO_DT_SPEC_GET(HV2_NODE, gpios);
-static const struct gpio_dt_spec hv3 = GPIO_DT_SPEC_GET(HV3_NODE, gpios);
+const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
 
-static const struct gpio_dt_spec run_en = GPIO_DT_SPEC_GET(RUN_EN_NODE, gpios);
+/******************************************************************************/
+/*   HIGH VOLTAGE SWITCH DECLARATIONS                                         */
+/******************************************************************************/
+/* DIN_SW_NODE is the devicetree node identifier for the node with alias "din_sw". */
+#define DIN_SW_NODE DT_ALIAS(din_sw)
+const struct gpio_dt_spec din_sw = GPIO_DT_SPEC_GET(DIN_SW_NODE, gpios);
+/* DIN_SW_NODE is the devicetree node identifier for the node with alias "din_sw". */
+#define CLK_SW_NODE DT_ALIAS(clk_sw)
+const struct gpio_dt_spec clk_sw = GPIO_DT_SPEC_GET(CLK_SW_NODE, gpios);
+/* DIN_SW_NODE is the devicetree node identifier for the node with alias "din_sw". */
+#define LE_SW_NODE DT_ALIAS(le_sw)
+const struct gpio_dt_spec le_sw = GPIO_DT_SPEC_GET(LE_SW_NODE, gpios);
+/* DIN_SW_NODE is the devicetree node identifier for the node with alias "din_sw". */
+#define CLR_SW_NODE DT_ALIAS(clr_sw)
+const struct gpio_dt_spec clr_sw = GPIO_DT_SPEC_GET(CLR_SW_NODE, gpios);
 
 #endif
 
@@ -121,23 +126,10 @@ static const struct led_dt_spec led0;
 	COND_CODE_1(DT_PHA_HAS_CELL_AT_IDX(node_id, prop, idx, input), \
 				(ADC_DT_SPEC_GET_BY_IDX(node_id, idx), ), ())
 
-/* Data of ADC io-channels specified in devicetree. */
-static const struct adc_dt_spec adc_channels[] = {
-	DT_FOREACH_PROP_ELEM(DT_PATH(zephyr_user), io_channels,
-						 DT_SPEC_AND_COMMA_FOR_INPUTS)};
-
 static char server_addr[INET_ADDRSTRLEN] = SERVER_ADDR;
 
 /* The mqtt client struct */
 struct mqtt_client client_ctx;
-
-// ADC drivers
-uint32_t buf = 0;
-struct adc_sequence sequence = {
-	.buffer = &buf,
-	/* buffer size in bytes, not number of samples */
-	.buffer_size = sizeof(buf),
-};
 
 // Shell command function
 static int cmd_version(const struct shell *sh, size_t argc, char **argv)
@@ -279,141 +271,6 @@ static void button_input_cb(struct input_event *evt, void *user_data)
 		return;
 	}
 
-	if (evt->value != 0)
-	{
-		if (count % 2 == 0)
-		{
-			ret = state == 0 ? gpio_pin_set_dt(&hv0, 1) : gpio_pin_set_dt(&hv0, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-			ret = state == 1 ? gpio_pin_set_dt(&hv1, 1) : gpio_pin_set_dt(&hv1, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-			ret = state == 2 ? gpio_pin_set_dt(&hv2, 1) : gpio_pin_set_dt(&hv2, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-			ret = state == 3 ? gpio_pin_set_dt(&hv3, 1) : gpio_pin_set_dt(&hv3, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-
-			ret = gpio_pin_set_dt(&run_en, 1);
-			if (ret < 0)
-			{
-				return;
-			}
-			printf("HV Outputs states: ON\n");
-			printf("RUN_EN states: ON\n");
-			printf("State: %d\n", state);
-
-			if (state == 3)
-			{
-				state = 0;
-			}
-			else
-			{
-				state++;
-			}
-		}
-		else
-		{
-			ret = gpio_pin_set_dt(&hv0, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-			ret = gpio_pin_set_dt(&hv1, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-			ret = gpio_pin_set_dt(&hv2, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-			ret = gpio_pin_set_dt(&hv3, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-
-			ret = gpio_pin_set_dt(&run_en, 0);
-			if (ret < 0)
-			{
-				return;
-			}
-
-			printf("HV Outputs states: OFF\n");
-			printf("RUN_EN states: OFF\n");
-			// printf("RUN_RD state: %d\n", gpio_pin_get_dt(&run_rd));
-		}
-	}
-
-	// ADC
-	printk("ADC reading[%u]:\n", count++);
-	for (size_t i = 0U; i < ARRAY_SIZE(adc_channels); i++)
-	{
-		int32_t val_mv;
-
-		/*
-		 * Clear buffer before reading.  This ensures the upper 16-bits will be zero
-		 * when the adc uses a 16-bit buffer size.
-		 */
-		buf = 0;
-
-		printk("- %s, channel %d: ",
-			   adc_channels[i].dev->name,
-			   adc_channels[i].channel_id);
-
-		(void)adc_sequence_init_dt(&adc_channels[i], &sequence);
-
-		// Add a do-while loop to a-ETIMEDOUT error when Wi-Fi modem-sleep window made the ADC sampling fail
-		do
-		{
-			ret = adc_read_dt(&adc_channels[i], &sequence);
-		} while (ret == -ETIMEDOUT);
-
-		if (ret < 0)
-		{
-			printk("Could not read (%d)\n", ret);
-			continue;
-		}
-
-		/*
-		 * If using differential mode, the 16 bit value
-		 * in the ADC sample buffer should be a signed 2's
-		 * complement value.
-		 */
-		if (adc_channels[i].channel_cfg.differential)
-		{
-			val_mv = (int32_t)((int16_t)buf);
-		}
-		else
-		{
-			val_mv = (int32_t)buf;
-		}
-		printk("%" PRId32, val_mv);
-		ret = adc_raw_to_millivolts_dt(&adc_channels[i],
-									   &val_mv);
-		/* conversion to mV may not be supported, skip if not */
-		if (ret < 0)
-		{
-			printk(" (value in mV not available)\n");
-		}
-		else
-		{
-			printk(" = %" PRId32 " mV\n", val_mv);
-		}
-	}
-
 	led_state = !led_state;
 	printf("LED state: %s\n", led_state ? "ON" : "OFF");
 }
@@ -452,71 +309,53 @@ int main(void)
 	LOG_INF("Starting Wi-Fi test without LED indication");
 #endif
 
-	// ADC, HV_OUT[3..0] and EN configuration
-	if (!gpio_is_ready_dt(&hv0))
+	// HIGH VOLTAGE SWITCH
+	if (!device_is_ready(din_sw.port))
 	{
-		return 0;
+		LOG_ERR("%s is not ready!", din_sw.port->name);
+		return EXIT_FAILURE;
 	}
-	if (!gpio_is_ready_dt(&hv1))
+	if (!device_is_ready(clk_sw.port))
 	{
-		return 0;
+		LOG_ERR("%s is not ready!", clk_sw.port->name);
+		return EXIT_FAILURE;
 	}
-	if (!gpio_is_ready_dt(&hv2))
+	if (!device_is_ready(le_sw.port))
 	{
-		return 0;
+		LOG_ERR("%s is not ready!", le_sw.port->name);
+		return EXIT_FAILURE;
 	}
-	if (!gpio_is_ready_dt(&hv3))
+	if (!device_is_ready(clr_sw.port))
 	{
-		return 0;
+		LOG_ERR("%s is not ready!", clr_sw.port->name);
+		return EXIT_FAILURE;
 	}
 
-	if (!gpio_is_ready_dt(&run_en))
-	{
-		return 0;
-	}
-
-	ret = gpio_pin_configure_dt(&hv0, GPIO_OUTPUT_INACTIVE);
+	// HIGH VOLTAGE SWITCH
+	// int ret;
+	ret = gpio_pin_configure_dt(&din_sw, GPIO_OUTPUT_INACTIVE);
 	if (ret < 0)
 	{
-		return 0;
+		LOG_ERR("%s is not ready: %d", din_sw.port->name, ret);
+		return EXIT_FAILURE;
 	}
-	ret = gpio_pin_configure_dt(&hv1, GPIO_OUTPUT_INACTIVE);
+	ret = gpio_pin_configure_dt(&clk_sw, GPIO_OUTPUT_INACTIVE);
 	if (ret < 0)
 	{
-		return 0;
+		LOG_ERR("%s is not ready: %d", clk_sw.port->name, ret);
+		return EXIT_FAILURE;
 	}
-	ret = gpio_pin_configure_dt(&hv2, GPIO_OUTPUT_INACTIVE);
+	ret = gpio_pin_configure_dt(&le_sw, GPIO_OUTPUT_INACTIVE);
 	if (ret < 0)
 	{
-		return 0;
+		LOG_ERR("%s is not ready: %d", le_sw.port->name, ret);
+		return EXIT_FAILURE;
 	}
-	ret = gpio_pin_configure_dt(&hv3, GPIO_OUTPUT_INACTIVE);
+	ret = gpio_pin_configure_dt(&clr_sw, GPIO_OUTPUT_INACTIVE);
 	if (ret < 0)
 	{
-		return 0;
-	}
-
-	ret = gpio_pin_configure_dt(&run_en, GPIO_OUTPUT_INACTIVE);
-	if (ret != 0)
-	{
-		printk("Error al poner el pin logic '0': %d\n", ret);
-	};
-
-	/* Configure channels individually prior to sampling. */
-	for (size_t i = 0U; i < ARRAY_SIZE(adc_channels); i++)
-	{
-		if (!adc_is_ready_dt(&adc_channels[i]))
-		{
-			printk("ADC controller device %s not ready\n", adc_channels[i].dev->name);
-			return 0;
-		}
-
-		ret = adc_channel_setup_dt(&adc_channels[i]);
-		if (ret < 0)
-		{
-			printk("Could not setup channel #%d (%d)\n", i, ret);
-			return 0;
-		}
+		LOG_ERR("%s is not ready: %d", clr_sw.port->name, ret);
+		return EXIT_FAILURE;
 	}
 
 	/* Register Wi-Fi management event callback to monitor connection results */

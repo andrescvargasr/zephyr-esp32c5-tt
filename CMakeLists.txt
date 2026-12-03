@@ -49,15 +49,16 @@ project(techstim_pu_test)
 # used when building MCUboot.
 test_sysbuild()
 
+
+zephyr_include_directories(
+  include
+)
+
 FILE(GLOB app_sources src/*.c)
 target_sources(app PRIVATE ${app_sources})
 
 # From MQTT publisher sample
 # include(${ZEPHYR_BASE}/samples/net/common/common.cmake)
 
-target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
+# target_include_directories(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include/)
 # target_sources(app PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/net_common.c)
-
-zephyr_include_directories(
-  include
-)

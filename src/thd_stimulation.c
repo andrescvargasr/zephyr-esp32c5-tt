@@ -20,7 +20,7 @@
 #include "thd_stimulation.h"
 #include "params.h"
 #include "funcs.h" // parameters_get()
-// #include "switch.h"
+#include "switch.h"
 #include "dac.h"
 // #include "timers.h"
 
@@ -767,19 +767,19 @@ void thread_stimulation(void)
         LOG_ERR("DAC communication is not working!");
     }
 
-    //     /***************************************************************************
-    //      *  SETTING HIGH VOLTAGE SWITCH                                            *
-    //      **************************************************************************/
-    //     // Set PINs for switch control
-    //     err = switch_bus_set();
-    //     if (err == -EIO)
-    //     {
-    //         LOG_ERR("I/O error when accessing an external GPIO chip");
-    //     }
-    //     else if (err == -EWOULDBLOCK)
-    //     {
-    //         LOG_ERR("Operation would block");
-    //     }
+    /***************************************************************************
+     *  SETTING HIGH VOLTAGE SWITCH                                            *
+     **************************************************************************/
+    // Set PINs for switch control
+    err = switch_bus_set();
+    if (err == -EIO)
+    {
+        LOG_ERR("I/O error when accessing an external GPIO chip");
+    }
+    else if (err == -EWOULDBLOCK)
+    {
+        LOG_ERR("Operation would block");
+    }
 
     //     /***************************************************************************
     //      *  SETTING TIMERS PERIOD, DELAY, AND FREQUENCY GROUP                      *
@@ -1166,7 +1166,7 @@ void thread_stimulation(void)
             // Set amplitud to zero to avoid any issue
             channel_amplitude = 0;
         }
-        LOG_INF("DAC test value: %04x", dac_test);
+        LOG_DBG("DAC test value: %04x", dac_test);
         dac_test++;
 
         if (dac_test > 0x1FF)
@@ -1174,7 +1174,7 @@ void thread_stimulation(void)
             dac_test = 0x000;
         }
 
-        k_sleep(K_MSEC(100)); // We need some time to run Workqueue properly
+        k_sleep(K_MSEC(1000)); // We need some time to run Workqueue properly
 
         // // Set DAC to zero to indicate 0 mA output
         // // FIXME: [] Check that 0 value was received
