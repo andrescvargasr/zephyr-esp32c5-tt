@@ -3,20 +3,6 @@
  */
 
 / {
-	zephyr,user {
-		/* Define an alias to access the ADC channel in C code */
-		io-channels = <&adc0 0>; /* Channel 0 of ADC0 */
-	};
-
-	leds {
-		compatible = "gpio-leds";
-
-		run_en: gpio_0 {
-			gpios = <&gpio0 0 (GPIO_PULL_DOWN | GPIO_ACTIVE_HIGH)>;
-			label = "RUN_EN output";
-		};
-	};
-
 	sw_pins {
         compatible = "technaid,hv-switch";
         din_sw: din_sw {
@@ -56,4 +42,16 @@
         reg = <0x49>;
         label = "DAC63204";
     };
+};
+
+&esp32_bt_hci {
+    status = "disabled";
+};
+
+&ieee802154 {
+    status = "disabled";
+};
+
+&adc0 {
+    status = "disabled";
 };

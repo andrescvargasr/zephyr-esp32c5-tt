@@ -116,16 +116,6 @@ static const struct led_dt_spec led0 = LED_DT_SPEC_GET(LED0_NODE);
 static const struct led_dt_spec led0;
 #endif
 
-// ADC
-#if !DT_NODE_EXISTS(DT_PATH(zephyr_user)) || \
-	!DT_NODE_HAS_PROP(DT_PATH(zephyr_user), io_channels)
-#error "No suitable devicetree overlay specified"
-#endif
-
-#define DT_SPEC_AND_COMMA_FOR_INPUTS(node_id, prop, idx)           \
-	COND_CODE_1(DT_PHA_HAS_CELL_AT_IDX(node_id, prop, idx, input), \
-				(ADC_DT_SPEC_GET_BY_IDX(node_id, idx), ), ())
-
 static char server_addr[INET_ADDRSTRLEN] = SERVER_ADDR;
 
 /* The mqtt client struct */
